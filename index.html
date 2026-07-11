@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sombrero Seleccionador</title>
+    <style>
+        :root {
+            --bg-color: #1a1a24;
+            --text-color: #d4af37; /* Dorado Hogwarts */
+            --btn-bg: #4a0e2e;
+            --btn-hover: #721c47;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Georgia', serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        #image-container {
+            width: 250px;
+            height: 250px;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #main-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        /* Animación para cuando el sombrero está pensando */
+        @keyframes thinking {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-5deg) scale(1.05); }
+            50% { transform: rotate(5deg) scale(1.05); }
+            75% { transform: rotate(-5deg) scale(1.05); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+
+        .thinking-anim {
+            animation: thinking 3s infinite ease-in-out;
+        }
+
+        #message {
+            font-size: 1.2rem;
+            margin: 20px;
+            min-height: 60px;
+            font-style: italic;
+        }
+
+        button {
+            background-color: var(--btn-bg);
+            color: white;
+            border: 2px solid var(--text-color);
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: background-color 0.3s, transform 0.1s;
+            font-family: 'Georgia', serif;
+            margin-top: 20px;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        button:disabled {
+            background-color: #333;
+            color: #888;
+            border-color: #555;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Sombrero Seleccionador</h1>
+    
+    <div id="image-container">
+        <!-- Imagen inicial del sombrero -->
+        <img id="main-image" src="sombrero.png" alt="Sombrero Seleccionador">
+    </div>
+
+    <div id="message">¿Quién será el siguiente?</div>
+
+    <button id="btn-action" onclick="startSorting()">Ponerme el sombrero</button>
+
+    <script>
+        const houses = [
+            { name: "¡Gryffindor!", image: "gryffindor.png" },
+            { name: "¡Slytherin!", image: "slytherin.png" },
+            { name: "¡Hufflepuff!", image: "hufflepuff.png" },
+            { name: "¡Ravenclaw!", image: "ravenclaw.png" }
+        ];
+
+        const phrases = [
+            "Mmm... interesante. Muy, muy interesante... Veo mucho valor aquí, sí... pero también una mente inquieta. ¡Qué difícil decisión! ... ¿Dónde te pondré? ... Déjame ver más de cerca... ¡Ah, sí! ¡Ya lo tengo!",
+            "¡Vaya, vaya! ... ¿Qué tenemos aquí? ... No es una cabeza fácil de leer, no... Hay mucha energía escondida... Mmm... y veo que te gustan las travesuras. Pero, ¿dónde encajarás mejor? Mmm... sí, creo que ya veo tu destino...",
+            "Mmm... ya veo... Tienes prisa por saberlo, ¿eh? ... Pues tendrás que esperar un poco. El sombrero nunca se equivoca... Veo talento, sí, mucho talento... y grandes planes en esa cabeza. ¡Difícil, muy difícil! ... Pero la decisión está tomada.",
+            "¡Oh! ... Mmm, qué curioso... Hay luz, pero también veo mucha determinación. ¿Quizás...? No, no... Mejor otra cosa. Tienes un corazón valiente, sí... y veo claramente el camino perfecto para ti.",
+            "Mmm... difícil. Muy difícil... Veo mucho coraje. Tampoco tienes una mala mente. Hay talento, oh vaya que sí... y una gran sed de probar tu valía. Pero, ¿dónde te pondré? ... Mmm... ¡Ya lo sé!"
+        ];
+
+        const mainImage = document.getElementById('main-image');
+        const messageEl = document.getElementById('message');
+        const btnAction = document.getElementById('btn-action');
+
+        let isSorting = false;
+
+        function startSorting() {
+            if (isSorting) return;
+            isSorting = true;
+
+            // 1. Preparar interfaz para "pensar"
+            btnAction.classList.add('hidden');
+            mainImage.src = "sombrero.png";
+            mainImage.classList.add('thinking-anim');
+            messageEl.textContent = "El sombrero está pensando...";
+
+            // 2. Seleccionar frase y casa aleatoria
+            const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+            const randomHouse = houses[Math.floor(Math.random() * houses.length)];
+
+            // 3. Hablar la frase de pensamiento
+            speak(randomPhrase, 0.85, 0.5, () => {
+                // 4. Callback cuando termina de pensar: Revelar la casa
+                revealHouse(randomHouse);
+            });
+        }
+
+        function revealHouse(house) {
+            // Detener animación
+            mainImage.classList.remove('thinking-anim');
+            
+            // Cambiar imagen y texto
+            mainImage.src = house.image;
+            messageEl.textContent = house.name;
+
+            // Hablar el nombre de la casa con más energía
+            speak(house.name, 1.0, 0.8, () => {
+                // Mostrar botón para el siguiente niño
+                btnAction.textContent = "Siguiente niño";
+                btnAction.classList.remove('hidden');
+                isSorting = false;
+            });
+        }
+
+        function speak(text, rate, pitch, onEndCallback) {
+            // Cancelar cualquier síntesis previa por seguridad
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            utterance.rate = rate;   // Velocidad (más baja para parecer más viejo/pensativo)
+            utterance.pitch = pitch; // Tono (más grave)
+            
+            if (onEndCallback) {
+                utterance.onend = onEndCallback;
+            }
+
+            // Fallback en caso de error en el motor TTS del móvil para que no se quede bloqueado
+            utterance.onerror = (e) => {
+                console.warn("Error en SpeechSynthesis: ", e);
+                if (onEndCallback) onEndCallback(); 
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+    </script>
+</body>
+</html>
